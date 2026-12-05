@@ -1367,6 +1367,13 @@ function matchMinute(ev){
 }
 /* spelers: {"7":"Lucas", "11":""}: elk rugnummer in de selectie, met of zonder naam (zie squadList) */
 const plabel = (num, name) => name ? `#${num} ${name}` : `#${num}`;
+/* Spelers {rugnummer: naam} uit de labels "#7 Lucas" van onze opstellingen en acties (bv. een wedstrijd toegevoegd via de live link). */
+function playersFromEvents(events){
+  const m = {};
+  const add = l => { const x = /^#(\d{1,2})(?:\s+(.+))?$/.exec(String(l || '').trim()); if (x) m[x[1]] = x[2] || m[x[1]] || ''; };
+  for (const e of events || []) if (e && e.team === 'us'){ (e.players || []).forEach(add); ['player', 'assist', 'in', 'out', 'keeper', 'captain'].forEach(k => e[k] && add(e[k])); }
+  return m;
+}
 function sortedEvents(){
   // start periode → (opstelling / acties op volgorde van ingeven) → einde periode
   const sysRank = e => e.type === 'period_start' ? -1 : e.type === 'period_end' ? 1 : 0;
@@ -2068,7 +2075,9 @@ function playMinutes(){
   const n = totalPeriods(), rows = new Map(), len = Array(n).fill(0), started = new Set(), none = new Set(), late = new Set();
   const row = (num, label) => {
     if (!rows.has(num)) rows.set(num, {num, label: label || '#' + num, tot:0, p:Array(n).fill(0), gk:0});
-    return rows.get(num);
+    const r = rows.get(num);
+    if (label && label !== '#' + num && r.label === '#' + num) r.label = label;   // naam uit de opstelling als de selectie er geen heeft
+    return r;
   };
   presentList().forEach(q => row(q.num, plabel(q.num, q.name)));   // afwezigen niet (ook geen rij met 0')
   let cur = null, on = new Map(), gk = null, gkSince = 0, lastSec = 0;
@@ -3397,9 +3406,9 @@ function openHistoryAdd(){
       const d = await (await fetch(`${LIVE.dbUrl}/matches/${encodeURIComponent(lid)}.json`)).json();
       if (!d || !d.setup){ toast('Wedstrijd niet gevonden (al verwijderd?)'); return; }
       const events = Array.isArray(d.events) ? d.events.filter(Boolean) : Object.values(d.events || {});
-      const h = loadHist();
+      const h = loadHist(), players = playersFromEvents(events);   // de spelerslijst staat niet in Firebase: namen uit de opstellingen en acties
       h.push({id:uid() + uid(), live:lid, savedAt:Date.now(), imported:true,
-        match:{setup:{...defaultSetup(), ...d.setup, players:{}}, date:d.date, status:d.status, period:d.period, acc:d.acc || 0, events}});
+        match:{setup:{...defaultSetup(), ...d.setup, players, squadSize:Object.keys(players).length || defaultSetup().squadSize}, date:d.date, status:d.status, period:d.period, acc:d.acc || 0, events}});
       h.sort((a, b) => histTime(b) - histTime(a)); saveHist(h);
       liveState[lid] = true; closeSheet(); renderHistory(); toast('Wedstrijd toegevoegd');
     } catch { toast('Ophalen mislukt – is er internet?'); }

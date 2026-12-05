@@ -4,9 +4,12 @@
    o:1 = ook relevant voor ouders (live pagina); oh/op/oimg = titel/tekst/uitsnede voor ouders als die anders moet.
    Bij een nieuw punt: zet het bovenaan en verhoog NEWS_LATEST naar de nieuwe versie, dan krijgt het vraagteken weer een bolletje.
    Geldt het ook voor ouders (o:1), verhoog dan ook NEWS_LATEST_OUDERS: dan krijgt het nieuws-icoon op de live pagina een bolletje. */
-var NEWS_LATEST = 'v173', NEWS_KEY = 'mt.newsSeen';
+var NEWS_LATEST = 'v175', NEWS_KEY = 'mt.newsSeen';
 var NEWS_LATEST_OUDERS = 'v172', NEWS_KEY_OUDERS = 'mt.newsSeenOuders';
 var NEWS = [
+ {day:'5 december 2026', ver:'v175', items:[
+  {t:'fix', h:'Namen in de speelminuten van een toegevoegde wedstrijd', p:'Voegde je een wedstrijd toe via de live link (het + bij <i>Mijn wedstrijden</i>), dan stonden in de speelminuten en de PDF enkel rugnummers. Nu komen de namen uit de opstellingen van die wedstrijd. Ook wedstrijden die je eerder toevoegde, tonen de namen weer.', img:'N-speelminuten.png'},
+ ]},
  {day:'5 december 2026', ver:'v173', items:[
   {t:'fix', h:'Keeper en kapitein blijven aangeduid', p:'Tikte je bij de opstelling de keeper of de kapitein even weg (om te wisselen) en daarna terug, of zat de kapitein een kwart op de bank, dan was hij geen keeper of kapitein meer. Nu krijgt hij de handschoenen of de band vanzelf terug zodra hij weer in de opstelling staat. Wil je geen keeper of kapitein, kies dan zelf <i>–</i>.', img:'N-keeper-kapitein.png'},
  ]},
